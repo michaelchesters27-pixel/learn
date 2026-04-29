@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XAUUSD Liquidity Sweep Learning Scanner</title>
+  <style>
+    :root{--bg:#070b10;--panel:#101722;--panel2:#151f2c;--border:#263346;--text:#f3f7fb;--muted:#9fb0c7;--green:#23d18b;--red:#ff5b6b;--amber:#ffbf3d;--blue:#49a7ff;--purple:#9b7cff}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top,#172233 0,#070b10 64%);color:var(--text)}
+    .wrap{max-width:1320px;margin:0 auto;padding:26px}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:18px}.eyebrow{color:var(--amber);font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}h1{font-size:42px;line-height:1.05;margin:8px 0 8px}.sub{color:var(--muted);max-width:820px;line-height:1.55}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button{border:0;border-radius:14px;padding:13px 18px;font-weight:900;cursor:pointer;color:#081019;background:linear-gradient(180deg,#ffc84d,#f6a90e)}button.secondary{background:#1a2432;color:var(--text);border:1px solid var(--border)}button:disabled{opacity:.6;cursor:wait}.chip{border:1px solid var(--border);border-radius:999px;padding:10px 14px;background:rgba(255,255,255,.04);font-size:13px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1.4fr .9fr;gap:18px}.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border:1px solid var(--border);border-radius:24px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.22);margin-bottom:18px}.hero h2{font-size:34px;margin:6px 0 8px}.badge{display:inline-flex;padding:9px 13px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(255,255,255,.12)}.BUY_IDEA{background:rgba(35,209,139,.13);color:#8bf3c4}.SELL_IDEA{background:rgba(255,91,107,.13);color:#ff9aa4}.WE_ARE_CLOSE{background:rgba(255,191,61,.13);color:#ffd887}.HUB_NOT_READY,.NO_TRADE,.MONITORING{background:rgba(159,176,199,.12);color:#c8d4e6}.summary{color:var(--muted);line-height:1.55}.bar{height:14px;background:#070b10;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:14px 0}.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--amber),var(--green));transition:.3s}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metrics.two{grid-template-columns:repeat(2,1fr)}.metric{background:var(--panel2);border:1px solid var(--border);border-radius:18px;padding:14px}.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:6px}.value{font-size:21px;font-weight:900;line-height:1.2}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}.small{font-size:13px;color:var(--muted)}
+    .checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.check{display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:15px;background:#101722}.dot{width:11px;height:11px;border-radius:999px;background:var(--red);flex:0 0 auto}.dot.ok{background:var(--green)}
+    table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid rgba(255,255,255,.07);padding:11px 9px;text-align:left;font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.empty{color:var(--muted);text-align:center;padding:18px}.suggestion{border:1px solid var(--border);border-radius:16px;padding:12px;background:#111a27;margin:10px 0}.suggestion b{color:#fff}.severity{color:var(--amber);font-weight:900}.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}.field input,.field select{background:#080e16;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font:inherit}.footer{color:var(--muted);text-align:center;font-size:12px;margin:20px}
+    @media(max-width:980px){.grid{grid-template-columns:1fr}.metrics,.metrics.two,.settings{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.wrap{padding:16px}h1{font-size:31px}.metrics,.metrics.two,.settings,.checklist{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Learning Mode • Not Live Trade Signals</div>
+      <h1>XAUUSD Liquidity Sweep Learning Scanner</h1>
+      <div class="sub">Runs the Liquidity Sweep strategy independently, reads candles from your Gold Data Hub, logs every idea, tracks outcomes, tests virtual RR levels, and builds evidence-based learning suggestions.</div>
+    </div>
+    <div class="actions">
+      <span class="chip" id="lastScan">Last scan: --</span>
+      <span class="chip" id="nextScan">Next scan: --</span>
+      <span class="chip" id="profileChip">Profile: --</span>
+      <button id="refreshBtn">Run Learning Scan</button>
+      <button class="secondary" id="reloadBtn">Refresh Dashboard</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <main>
+      <section class="card hero">
+        <span id="stateBadge" class="badge NO_TRADE">NO TRADE</span>
+        <h2 id="stateTitle">NO TRADE</h2>
+        <div id="summaryText" class="summary">Waiting for scanner state.</div>
+        <div class="bar"><div id="progressFill"></div></div>
+        <div class="small">Checklist completion: <b id="progressLabel">0%</b></div>
+        <div class="metrics" style="margin-top:16px">
+          <div class="metric"><div class="label">Price</div><div id="priceBlock" class="value mono">--</div></div>
+          <div class="metric"><div class="label">Bias</div><div id="biasValue" class="value">--</div></div>
+          <div class="metric"><div class="label">Session</div><div id="sessionValue" class="value">--</div></div>
+          <div class="metric"><div class="label">Mode</div><div class="value">SAFE LEARN</div></div>
+        </div>
+        <div class="checklist" id="checklistBox"></div>
+      </section>
+
+      <section class="card">
+        <h3>Learning Centre</h3>
+        <div class="metrics">
+          <div class="metric"><div class="label">Total Ideas</div><div id="learnTotal" class="value">0</div></div>
+          <div class="metric"><div class="label">Finished</div><div id="learnFinished" class="value">0</div></div>
+          <div class="metric"><div class="label">Wins / Losses</div><div id="learnWL" class="value">0 / 0</div></div>
+          <div class="metric"><div class="label">Win Rate</div><div id="learnWR" class="value">0%</div></div>
+        </div>
+        <h4>Learning Suggestions</h4>
+        <div id="suggestions"></div>
+      </section>
+
+      <section class="card">
+        <h3>Virtual RR Testing</h3>
+        <div class="summary">The scanner can test what would have happened at 1.1R, 1.2R, 1.5R, 2R, and 2.5R without changing the active strategy.</div>
+        <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>RR</th><th>Wins</th><th>Losses</th><th>Win Rate</th><th>Open</th><th>Not Triggered</th></tr></thead><tbody id="rrRows"><tr><td colspan="6" class="empty">No RR tests yet</td></tr></tbody></table></div>
+      </section>
+
+      <section class="card">
+        <h3>Recent Triggered Trade Log</h3>
+        <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Dir</th><th>Session</th><th>Entry</th><th>Stop</th><th>Target</th><th>RR</th><th>Status</th></tr></thead><tbody id="historyRows"><tr><td colspan="8" class="empty">No triggered trade history yet</td></tr></tbody></table></div>
+      </section>
+    </main>
+
+    <aside>
+      <section class="card">
+        <h3>Trade Idea Panel</h3>
+        <div class="metrics two">
+          <div class="metric"><div class="label">Direction</div><div id="tradeDirection" class="value">--</div></div>
+          <div class="metric"><div class="label">Lifecycle</div><div id="tradeActionable" class="value">--</div></div>
+          <div class="metric"><div class="label">Entry</div><div id="tradeEntry" class="value mono">--</div></div>
+          <div class="metric"><div class="label">Stop</div><div id="tradeStop" class="value mono">--</div></div>
+          <div class="metric"><div class="label">Target</div><div id="tradeTarget" class="value mono">--</div></div>
+          <div class="metric"><div class="label">RR</div><div id="tradeRR" class="value">--</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Current Read</h3>
+        <div class="metrics two">
+          <div class="metric"><div class="label">Sweep Context</div><div id="pullbackValue" class="value">--</div></div>
+          <div class="metric"><div class="label">M5 Confirm</div><div id="confirmationValue" class="value">--</div></div>
+          <div class="metric"><div class="label">H1 EMA50</div><div id="ema50Value" class="value mono">--</div></div>
+          <div class="metric"><div class="label">M15 ATR</div><div id="m15AtrValue" class="value mono">--</div></div>
+        </div>
+        <p class="summary" id="reasoningBox">--</p>
+      </section>
+
+      <section class="card">
+        <h3>Learning By Session</h3>
+        <div style="overflow-x:auto"><table><thead><tr><th>Session</th><th>Total</th><th>Wins</th><th>Losses</th><th>Win Rate</th></tr></thead><tbody id="sessionRows"><tr><td colspan="5" class="empty">No data yet</td></tr></tbody></table></div>
+      </section>
+
+      <section class="card">
+        <h3>Runtime Settings</h3>
+        <div class="settings">
+          <div class="field"><label>London Start</label><input id="londonStart" type="time"></div>
+          <div class="field"><label>London End</label><input id="londonEnd" type="time"></div>
+          <div class="field"><label>NY Start</label><input id="nyStart" type="time"></div>
+          <div class="field"><label>NY End</label><input id="nyEnd" type="time"></div>
+          <div class="field"><label>Active Every</label><input id="activeInterval" type="number" min="5" max="60" step="5"></div>
+          <div class="field"><label>Set RR</label><input id="setRR" type="number" min="1.1" max="5" step="0.1"></div>
+          <div class="field"><label>Max London Ideas</label><input id="maxLondonIdeas" type="number" min="0" max="10" step="1"></div>
+          <div class="field"><label>Max NY Ideas</label><input id="maxNewYorkIdeas" type="number" min="0" max="10" step="1"></div>
+          <div class="field"><label>H1 EMA</label><input id="h1EmaLength" type="number" min="10" max="200" step="1"></div>
+          <div class="field"><label>Sweep Lookback</label><input id="sweepLookback" type="number" min="1" max="10" step="1"></div>
+          <div class="field"><label>M5 Confirm Lookback</label><input id="m5ConfirmLookback" type="number" min="2" max="20" step="1"></div>
+          <div class="field"><label>M15 Structure</label><select id="m15StructureEnabled"><option value="true">ON</option><option value="false">OFF</option></select></div>
+          <div class="field"><label>M15 EMA</label><input id="m15StructureEmaLength" type="number" min="5" max="80" step="1"></div>
+          <div class="field"><label>ATR Buffers</label><select id="useAtrBuffers"><option value="true">ON</option><option value="false">OFF</option></select></div>
+          <div class="field"><label>Pending Expiry</label><input id="pendingExpiryMinutes" type="number" min="15" max="720" step="5"></div>
+          <div class="field"><label>Triggered Expiry</label><input id="triggeredExpiryMinutes" type="number" min="30" max="1440" step="5"></div>
+          <div class="field"><label>Monitor Mode</label><select id="monitorEnabled"><option value="true">ON</option><option value="false">OFF</option></select></div>
+          <div class="field"><label>Monitor Start</label><input id="monitorStart" type="time"></div>
+          <div class="field"><label>Monitor End</label><input id="monitorEnd" type="time"></div>
+          <div class="field"><label>Monitor Every</label><input id="monitorInterval" type="number" min="5" max="240" step="5"></div>
+        </div>
+        <div class="actions" style="margin-top:14px"><button id="saveSettingsBtn">Save Settings</button><button class="secondary" id="resetSettingsBtn">Reset Defaults</button></div>
+        <div class="small" id="settingsStatus">--</div>
+      </section>
+    </aside>
+  </div>
+  <div class="footer">Learning scanner reads from Gold Data Hub. It is for evidence and optimisation, not direct live execution.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id); const fmt=n=>n==null?'--':Number(n).toFixed(2); const time=t=>t?new Date(t).toLocaleString('en-GB',{hour12:false}):'--';
+const els=['lastScan','nextScan','profileChip','refreshBtn','reloadBtn','stateBadge','stateTitle','summaryText','priceBlock','progressFill','progressLabel','biasValue','sessionValue','checklistBox','tradeDirection','tradeActionable','tradeEntry','tradeStop','tradeTarget','tradeRR','pullbackValue','confirmationValue','ema50Value','m15AtrValue','reasoningBox','historyRows','learnTotal','learnFinished','learnWL','learnWR','suggestions','rrRows','sessionRows','settingsStatus','saveSettingsBtn','resetSettingsBtn'].reduce((a,id)=>(a[id]=$(id),a),{});
+const inputs=['londonStart','londonEnd','nyStart','nyEnd','activeInterval','setRR','maxLondonIdeas','maxNewYorkIdeas','h1EmaLength','sweepLookback','m5ConfirmLookback','m15StructureEnabled','m15StructureEmaLength','useAtrBuffers','pendingExpiryMinutes','triggeredExpiryMinutes','monitorEnabled','monitorStart','monitorEnd','monitorInterval'].reduce((a,id)=>(a[id]=$(id),a),{});
+async function api(url,opt={}){const r=await fetch(url,{cache:'no-store',...opt});const txt=await r.text();let j={};try{j=txt?JSON.parse(txt):{}}catch(e){throw new Error(txt||'Bad response')}; if(!r.ok||j.ok===false)throw new Error(j.error||'Request failed'); return j;}
+function renderChecklist(items){els.checklistBox.innerHTML=''; if(!items.length){els.checklistBox.innerHTML='<div class="empty">No checklist yet</div>';return;} items.forEach(x=>{const d=document.createElement('div');d.className='check';d.innerHTML=`<span class="dot ${x.passed?'ok':''}"></span><span>${x.label||x.key}</span>`;els.checklistBox.appendChild(d);});}
+function renderHistory(rows){if(!rows||!rows.length){els.historyRows.innerHTML='<tr><td colspan="8" class="empty">No triggered trade history yet</td></tr>';return;} els.historyRows.innerHTML=rows.map(r=>`<tr><td>${time(r.time)}</td><td>${r.direction||'--'}</td><td>${r.session||'--'}</td><td>${fmt(r.entry)}</td><td>${fmt(r.stop)}</td><td>${fmt(r.target)}</td><td>${r.rr??'--'}</td><td>${r.status||'--'}</td></tr>`).join('');}
+function renderLearning(l){l=l||{};const s=l.sample||{};els.learnTotal.textContent=s.totalIdeas||0;els.learnFinished.textContent=s.finished||0;els.learnWL.textContent=`${s.wins||0} / ${s.losses||0}`;els.learnWR.textContent=`${s.winRate||0}%`;const sug=l.suggestions||[];els.suggestions.innerHTML=sug.length?sug.map(x=>`<div class="suggestion"><span class="severity">${x.severity||'INFO'}</span> <b>${x.title||'Insight'}</b><div class="small">${x.detail||''}</div></div>`).join(''):'<div class="empty">No suggestions yet</div>';const rr=l.rrTests||[];els.rrRows.innerHTML=rr.length?rr.map(x=>`<tr><td>${x.rr}R</td><td>${x.wins}</td><td>${x.losses}</td><td>${x.winRate}%</td><td>${x.open}</td><td>${x.notTriggered}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No RR tests yet</td></tr>';const sess=l.bySession||[];els.sessionRows.innerHTML=sess.length?sess.map(x=>`<tr><td>${x.key}</td><td>${x.total}</td><td>${x.wins}</td><td>${x.losses}</td><td>${x.winRate}%</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No data yet</td></tr>';}
+function renderState(j){const sc=j.scanner||j.dashboard||{};els.lastScan.textContent='Last scan: '+time(sc.lastScanAt);els.nextScan.textContent='Next scan: '+(sc.nextScanText||'--');els.profileChip.textContent='Profile: '+(sc.settingsProfile||'--');const st=sc.state||'NO_TRADE';els.stateBadge.className='badge '+st;els.stateBadge.textContent=st.replaceAll('_',' ');els.stateTitle.textContent=st.replaceAll('_',' ');els.summaryText.textContent=sc.summary||'--';els.progressFill.style.width=(sc.progressPercent||0)+'%';els.progressLabel.textContent=(sc.progressPercent||0)+'%';els.priceBlock.textContent=fmt(sc.price);els.biasValue.textContent=sc.bias||'--';els.sessionValue.textContent=sc.session||'--';els.pullbackValue.textContent=sc.pullbackContext||'--';els.confirmationValue.textContent=sc.confirmationContext||'--';els.ema50Value.textContent=fmt(sc.levels?.h1Ema50);els.m15AtrValue.textContent=fmt(sc.levels?.m15Atr);els.reasoningBox.textContent=sc.reasoning||'--';const tr=sc.trade||{};els.tradeDirection.textContent=tr.direction||'--';els.tradeActionable.textContent=tr.lifecycle||tr.status||'--';els.tradeEntry.textContent=fmt(tr.entry);els.tradeStop.textContent=fmt(tr.stop);els.tradeTarget.textContent=fmt(tr.target);els.tradeRR.textContent=tr.rr??sc.configuredRR??'--';renderChecklist(sc.checklist||[]);renderHistory(sc.ideas||[]);renderLearning(sc.learning||{});}
+function applySettings(j){const s=j.settings||{};inputs.londonStart.value=s.londonSession?.start||'08:00';inputs.londonEnd.value=s.londonSession?.end||'10:00';inputs.nyStart.value=s.newYorkSession?.start||'13:30';inputs.nyEnd.value=s.newYorkSession?.end||'15:00';inputs.activeInterval.value=s.activeScanIntervalMin??5;inputs.setRR.value=s.setRR??1.5;inputs.maxLondonIdeas.value=s.maxLondonTradeIdeas??1;inputs.maxNewYorkIdeas.value=s.maxNewYorkTradeIdeas??1;inputs.h1EmaLength.value=s.h1EmaLength??50;inputs.sweepLookback.value=s.sweepLookbackCandles??4;inputs.m5ConfirmLookback.value=s.m5ConfirmationLookback??6;inputs.m15StructureEnabled.value=String(s.m15StructureEnabled??false);inputs.m15StructureEmaLength.value=s.m15StructureEmaLength??20;inputs.useAtrBuffers.value=String(s.useAtrBuffers??true);inputs.pendingExpiryMinutes.value=s.pendingExpiryMinutes??180;inputs.triggeredExpiryMinutes.value=s.triggeredExpiryMinutes??360;inputs.monitorEnabled.value=String(s.monitorEnabled??true);inputs.monitorStart.value=s.monitorStart||'17:00';inputs.monitorEnd.value=s.monitorEnd||'22:00';inputs.monitorInterval.value=s.monitorScanIntervalMin??60;els.settingsStatus.textContent=j.isDefaultProfile?'Default profile loaded':'Custom settings active';}
+function collect(){return{londonSession:{start:inputs.londonStart.value,end:inputs.londonEnd.value},newYorkSession:{start:inputs.nyStart.value,end:inputs.nyEnd.value},activeScanIntervalMin:+inputs.activeInterval.value,setRR:+inputs.setRR.value,maxLondonTradeIdeas:+inputs.maxLondonIdeas.value,maxNewYorkTradeIdeas:+inputs.maxNewYorkIdeas.value,h1EmaLength:+inputs.h1EmaLength.value,sweepLookbackCandles:+inputs.sweepLookback.value,m5ConfirmationLookback:+inputs.m5ConfirmLookback.value,m15StructureEnabled:inputs.m15StructureEnabled.value==='true',m15StructureEmaLength:+inputs.m15StructureEmaLength.value,useAtrBuffers:inputs.useAtrBuffers.value==='true',pendingExpiryMinutes:+inputs.pendingExpiryMinutes.value,triggeredExpiryMinutes:+inputs.triggeredExpiryMinutes.value,monitorEnabled:inputs.monitorEnabled.value==='true',monitorStart:inputs.monitorStart.value,monitorEnd:inputs.monitorEnd.value,monitorScanIntervalMin:+inputs.monitorInterval.value};}
+async function loadState(){renderState(await api('/.netlify/functions/state'))} async function loadSettings(){applySettings(await api('/.netlify/functions/settings'))}
+els.refreshBtn.onclick=async()=>{els.refreshBtn.disabled=true;try{renderState(await api('/.netlify/functions/manual-scan?force=1'))}catch(e){alert(e.message)}finally{els.refreshBtn.disabled=false}}; els.reloadBtn.onclick=loadState;
+els.saveSettingsBtn.onclick=async()=>{els.saveSettingsBtn.disabled=true;try{applySettings(await api('/.netlify/functions/save-settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(collect())}));await loadState();alert('Settings saved')}catch(e){alert(e.message)}finally{els.saveSettingsBtn.disabled=false}};
+els.resetSettingsBtn.onclick=async()=>{if(!confirm('Reset learning scanner defaults?'))return;applySettings(await api('/.netlify/functions/reset-settings',{method:'POST'}));await loadState()};
+Promise.all([loadState(),loadSettings()]).catch(e=>{els.summaryText.textContent=e.message}); setInterval(loadState,60000);
+</script>
+</body>
+</html>
